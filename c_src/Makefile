@@ -7,7 +7,6 @@ PROJECT ?= $(notdir $(BASEDIR))
 PROJECT := $(strip $(PROJECT))
 
 ERTS_INCLUDE_DIR ?= $(shell erl -eval "io:format(\"~s/erts-~s/include/\", [code:root_dir(), erlang:system_info(version)])." -noshell -s init stop)
-ERL_INTERFACE_LIB_DIR ?= $(shell erl -eval "io:format(\"~s\", [code:lib_dir(erl_interface, lib)])." -noshell -s init stop)
 
 C_SRC_DIR = $(CURDIR)
 C_SRC_OUTPUT ?= $(CURDIR)/../priv/$(PROJECT).so
@@ -38,7 +37,6 @@ endif
 SOURCES = prometheus_process_collector_nif.cc $(PSOURCES)
 
 CXXFLAGS += -fPIC -I $(ERTS_INCLUDE_DIR) -std=c++11 -Wall
-LDLIBS += -L $(ERL_INTERFACE_LIB_DIR) -lei
 
 ifeq ($(UNAME_SYS), OpenBSD)
 	LDLIBS += -lestdc++
