@@ -54,10 +54,10 @@ test_darwin_process_open_fds_after_fd_table_shrinks() ->
         [file:close(Handle) || Handle <- Handles]
     end,
     OpenFds = process_open_fds(),
-    LsofOpenFds = lsof_open_fd_count(),
+    DevFdOpenFds = dev_fd_count(),
     ?assert(
-        abs(OpenFds - LsofOpenFds) =< 16,
-        #{collector_open_fds => OpenFds, lsof_open_fds => LsofOpenFds}
+        abs(OpenFds - DevFdOpenFds) =< 4,
+        #{collector_open_fds => OpenFds, dev_fd_open_fds => DevFdOpenFds}
     ).
 
 open_dev_null_files(Count) ->
@@ -72,7 +72,8 @@ open_dev_null_files(Count) ->
 process_open_fds() ->
     proplists:get_value(process_open_fds, prometheus_process_collector:get_process_info()).
 
-lsof_open_fd_count() ->
-    Output = os:cmd("lsof -nP -p " ++ os:getpid() ++ " | tail -n +2 | wc -l"),
-    {Count, _Rest} = string:to_integer(string:trim(Output)),
-    Count.
+%% /dev/fd lists only real descriptors, unlike lsof (cwd, txt, ...).
+%% Listing it opens one more fd, hence the - 1.
+dev_fd_count() ->
+    {ok, Fds} = file:list_dir("/dev/fd"),
+    length(Fds) - 1.
