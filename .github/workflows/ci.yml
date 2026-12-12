@@ -52,7 +52,7 @@ jobs:
 
   macos-test:
     name: macOS OTP 27
-    runs-on: 'macos-14'
+    runs-on: 'macos-latest'
     steps:
       - uses: actions/checkout@v4
       - uses: erlef/setup-beam@v1
